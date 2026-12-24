@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merge PDF Online - Docuveliq</title>
+    <meta name="description" content="Combine multiple PDF files into one PDF document. Arrange, remove and merge PDF files online with Docuveliq.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .merge-container { max-width: 850px; margin: 55px auto; padding: 32px; background: #fff; border-radius: 18px; box-shadow: 0 5px 25px rgba(0,0,0,.08); }
+        .merge-container h1 { color: #7138c8; text-align: center; margin-bottom: 10px; }
+        .merge-intro { text-align: center; color: #666; margin-bottom: 25px; }
+        .upload-area { border: 2px dashed #8b5cf6; border-radius: 14px; padding: 35px 18px; text-align: center; background: #faf7ff; margin-bottom: 20px; }
+        .upload-area input { display: block; margin: 18px auto 0; max-width: 100%; }
+        .selected-file { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px; margin:10px 0; background:#f5efff; border-radius:8px; overflow-wrap:anywhere; }
+        .file-actions { display:flex; gap:6px; flex-shrink:0; }
+        .move-file,.remove-file { color:white; border:0; padding:8px 11px; border-radius:6px; cursor:pointer; }
+        .move-file { background:#7138c8; }
+        .move-file:hover { background:#5525a5; }
+        .move-file:disabled { background:#c8b5e8; cursor:not-allowed; }
+        .remove-file { background:#dc3545; }
+        .remove-file:hover { background:#b02a37; }
+        .merge-button { display:block; width:100%; padding:15px; background:#7138c8; color:white; border:0; border-radius:9px; font-size:16px; cursor:pointer; }
+        .merge-button:hover { background:#5525a5; }
+        .merge-button:disabled { opacity:.55; cursor:not-allowed; }
+        #fileList { margin:20px 0; color:#333; }
+        .back-link { display:block; text-align:center; margin-top:25px; color:#7138c8; text-decoration:none; }
+        .hint { font-size:13px; color:#777; text-align:center; margin-top:12px; }
+        @media(max-width:600px) { .merge-container { margin:25px 12px; padding:20px; } .selected-file { align-items:flex-start; flex-direction:column; } }
+    </style>
+</head>
+<body>
+<header class="header">
+    <a href="/" class="logo">Docuveliq</a>
+    <nav class="navbar">
+        <a href="/">Home</a>
+        <a href="/#pdf-tools">PDF Tools</a>
+        <a href="/#photo-tools">Photo Tools</a>
+    </nav>
+</header>
+<main class="merge-container">
+    <h1>📚 Merge PDF Files</h1>
+    <p class="merge-intro">Combine two or more PDF documents into one PDF file. Select, remove or rearrange files before merging.</p>
+    <form id="mergeForm" action="/merge-pdf" method="POST" enctype="multipart/form-data">
+        <div class="upload-area">
+            <h3>Select PDF Files</h3>
+            <p>Choose at least two PDF documents.</p>
+            <input type="file" id="pdfFiles" name="pdfs" accept=".pdf,application/pdf" multiple required>
+        </div>
+        <div id="fileList" aria-live="polite">No files selected.</div>
+        <button id="mergeButton" type="submit" class="merge-button" disabled>Merge PDF &amp; Download</button>
+        <p class="hint">Your files are processed by this application to create the merged PDF.</p>
+    </form>
+    <a href="/" class="back-link">← Back to Home</a>
+</main>
+<script>
+const pdfInput = document.getElementById("pdfFiles");
+const fileList = document.getElementById("fileList");
+const mergeButton = document.getElementById("mergeButton");
+const mergeForm = document.getElementById("mergeForm");
+let selectedFiles = [];
+
+pdfInput.addEventListener("change", function () {
+    const newlySelected = Array.from(this.files);
+    selectedFiles = selectedFiles.concat(newlySelected);
+    updateInput();
+    showFiles();
+});
+
+function showFiles() {
+    fileList.innerHTML = "";
+    const heading = document.createElement("h3");
+    heading.textContent = "Selected PDF Files: " + selectedFiles.length;
+    fileList.appendChild(heading);
+
+    if (selectedFiles.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "No files selected.";
+        fileList.appendChild(empty);
+    }
+
+    selectedFiles.forEach(function (file, index) {
+        const item = document.createElement("div");
+        item.className = "selected-file";
+        const name = document.createElement("span");
+        name.textContent = (index + 1) + ". " + file.name;
+        const actions = document.createElement("div");
+        actions.className = "file-actions";
+
+        const up = makeButton("↑", "move-file", index === 0, function () { moveFile(index, -1); });
+        up.title = "Move up";
+        const down = makeButton("↓", "move-file", index === selectedFiles.length - 1, function () { moveFile(index, 1); });
+        down.title = "Move down";
+        const remove = makeButton("Remove", "remove-file", false, function () {
+            selectedFiles.splice(index, 1);
+            updateInput();
+            showFiles();
+        });
+        actions.append(up, down, remove);
+        item.append(name, actions);
+        fileList.appendChild(item);
+    });
+    mergeButton.disabled = selectedFiles.length < 2;
+}
+
+function makeButton(label, className, disabled, callback) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.className = className;
+    button.disabled = disabled;
+    button.addEventListener("click", callback);
+    return button;
+}
+
+function moveFile(index, direction) {
+    const target = index + direction;
+    if (target < 0 || target >= selectedFiles.length) return;
+    [selectedFiles[index], selectedFiles[target]] = [selectedFiles[target], selectedFiles[index]];
+    updateInput();
+    showFiles();
+}
+
+function updateInput() {
+    const transfer = new DataTransfer();
+    selectedFiles.forEach(file => transfer.items.add(file));
+    pdfInput.files = transfer.files;
+}
+
+mergeForm.addEventListener("submit", function (event) {
+    if (selectedFiles.length < 2) {
+        event.preventDefault();
+        alert("Please select at least two PDF files.");
+    }
+});
+showFiles();
+</script>
+<script src="{{ url_for('static', filename='js/file-input.js') }}"></script>
+</body>
+</html>

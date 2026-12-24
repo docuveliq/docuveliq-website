@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us | Docuveliq</title>
+<meta name="description" content="Learn about Docuveliq, our mission, and our PDF and image tools for everyday document tasks.">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+.about-wrap{max-width:1000px;margin:0 auto;padding:28px 20px 55px;color:#292943}
+.about-hero{background:linear-gradient(125deg,#5145cd,#7867f5);color:white;padding:clamp(26px,5vw,52px);border-radius:22px;margin:20px 0 24px}
+.about-hero h1{font-size:clamp(30px,5vw,48px);margin:0 0 12px;color:white}
+.about-hero p{font-size:18px;line-height:1.6;max-width:680px;margin:0;color:white}
+.about-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:16px;margin:20px 0}
+.about-card{background:white;border:1px solid #e5e2f4;border-radius:16px;padding:24px;box-shadow:0 3px 14px #302b6010}
+.about-card h2{font-size:22px;color:#5145cd;margin:0 0 12px}
+.about-card p,.about-card li{line-height:1.65;color:#454358}
+.about-card ul{padding-left:22px;margin:0}
+.about-card a{color:#5145cd;text-decoration:underline}
+.about-nav{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.about-wrap .back-link{display:inline-block}
+@media(max-width:600px){.about-wrap{padding:18px 14px 35px}.about-card{padding:18px}}
+</style>
+</head>
+<body>
+<header class="header"><div class="container">
+<a href="/" class="logo">Docuveliq</a>
+<nav class="navbar about-nav" aria-label="Main navigation">
+<a href="/">Home</a><a href="/#pdf-tools">PDF Tools</a><a href="/#photo-tools">Photo Tools</a><a href="/contact.html">Contact</a>
+</nav></div></header>
+<main class="about-wrap">
+<a class="back-link" href="/">← Back to Home</a>
+<section class="about-hero"><h1>About Docuveliq</h1><p>Simple tools for everyday PDF, document and image tasks, brought together in one place.</p></section>
+<div class="about-grid">
+<section class="about-card"><h2>Who we are</h2><p>Docuveliq is a web-based collection of document and image tools. We aim to make common file tasks easier to understand and complete.</p></section>
+<section class="about-card"><h2>Our mission</h2><p>Our goal is to make useful file tools accessible through a clear, straightforward interface, with practical options for everyday needs.</p></section>
+</div>
+<section class="about-card"><h2>What you can do</h2><ul><li>Convert PDF to Word and Word to PDF.</li><li>Merge, split and compress PDF files, or convert PDF pages to images.</li><li>Compress, resize and convert images; create PDFs from images.</li><li>Prepare passport-style photos and resize signature images.</li></ul></section>
+<div class="about-grid">
+<section class="about-card"><h2>Our commitment</h2><p>We are working to improve usability and reliability. Feedback helps us identify problems and make the tools more useful.</p></section>
+<section class="about-card"><h2>Privacy and support</h2><p>Read our <a href="/privacy-policy.html">Privacy Policy</a> and <a href="/terms.html">Terms</a> for information about using the site. For questions or suggestions, visit <a href="/contact.html">Contact Us</a> or email <a href="mailto:docuveliq.support@gmail.com">docuveliq.support@gmail.com</a>.</p></section>
+</div>
+</main>
+<footer class="footer"><div class="container"><p>© 2026 Docuveliq. All rights reserved.</p></div></footer>
+</body></html>

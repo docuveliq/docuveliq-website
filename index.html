@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Docuveliq - Free PDF and Photo Tools</title>
+
+    <meta name="description" content="Free online PDF and image tools. Merge PDF, split PDF, convert documents, compress images and resize photos easily.">
+
+    <meta name="keywords" content="free PDF tools, PDF converter, merge PDF online, split PDF, image compressor, image resizer, photo tools">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header class="header">
+    <a href="index.html" class="logo">Docuveliq</a>
+
+    <nav class="navbar">
+        <a href="#home">Home</a>
+        <a href="#pdf-tools">PDF Tools</a>
+        <a href="#photo-tools">Photo Tools</a>
+        <a href="#about">About Us</a>
+    </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home">
+    <div class="hero-content">
+        <span class="hero-label">YOUR ONLINE DOCUMENT WORKSPACE</span>
+
+        <h1>All Your PDF & Photo Tools in One Place</h1>
+
+        <p>
+            Simple, convenient tools to manage documents,
+            convert files and edit images.
+        </p>
+
+        <div class="search-box">
+            <input type="text" id="toolSearch"
+                   placeholder="Search for a tool...">
+            <button type="button" onclick="searchTools()">Search</button>
+        </div>
+
+        <p id="searchMessage" aria-live="polite"></p>
+    </div>
+</section>
+
+<!-- PDF TOOLS -->
+<section class="tools-section" id="pdf-tools">
+    <div class="container">
+
+        <div class="section-heading">
+            <span>DOCUMENT SOLUTIONS</span>
+            <h2>PDF Tools</h2>
+            <p>Manage and organize your PDF documents easily.</p>
+        </div>
+
+        <div class="tools-grid">
+
+            <a href="pdf-to-word.html" class="tool-card">
+                <div class="tool-icon">📄</div>
+                <h3>PDF to Word</h3>
+                <p>Convert PDF documents into editable Word files.</p>
+                <span class="tool-link">Open Tool →</span>
+            </a>
+
+            <a href="word-to-pdf.html" class="tool-card">
+                <div class="tool-icon">📝</div>
+                <h3>Word to PDF</h3>
+                <p>Convert Word documents into PDF format.</p>
+                <span class="tool-link">Open Tool →</span>
+            </a>
+
+              <a href="/merge-pdf" class="tool-card">
+                <div class="tool-icon">📚</div>
+                <h3>Merge PDF</h3>
+                <p>Combine multiple PDF files into one document.</p>
+                <span class="tool-link">Open Tool →</span>
+            </a>
+
+            <a href="split-pdf.html" class="tool-card">
+                <div class="tool-icon">✂️</div>
+                <h3>Split PDF</h3>
+                <p>Separate PDF pages into smaller documents.</p>
+                <span class="tool-link">Open Tool →</span>
+            </a>
+
+            <a href="compress-pdf.html" class="tool-card">
+                <div class="tool-icon">🗜️</div>
+                <h3>Compress PDF</h3>
+                <p>Reduce the size of PDF documents.</p>
+                <span class="tool-link">Open Tool →</span>
+            </a>
+
+            <a href="pdf-to-images.html" class="tool-card">
+                <div class="tool-icon">🖼️</div>
+                <h3>PDF to Images</h3>
+                <p>Convert PDF pages into image files.</p>
+                <span class="tool-link">Open Tool →</span>
+            </a>
+
+        </div>
+    </div>
+</section>
+
+<!-- PHOTO TOOLS -->
+<section class="tools-section photo-section" id="photo-tools">
+    <div class="container">
+
+        <div class="section-heading">
+            <span>IMAGE SOLUTIONS</span>
+            <h2>Photo Tools</h2>
+            <p>Resize, compress and convert your images.</p>
+        </div>
+
+        <div class="tools-grid">
+
+            <a href="image-compressor.html" class="tool-card">
+                <div class="tool-icon">📷</div>
+                <h3>Image Compressor</h3>
+                <p>Reduce image file size while maintaining quality.</p>
+                <span class="tool-link">Open Tool →</span>
+            </a>
+
+            <a href="image-resizer.html" class="tool-card">
+                <div class="tool-icon">📐</div>
+                <h3>Image Resizer</h3>
+                <p>Resize images to your required dimensions.</p>
+                <span class="tool-link">Open Tool →</span>
+            </a>
+
+            <a href="image-converter.html" class="tool-card">
+                <div class="tool-icon">🔄</div>
+                <h3>Image Converter</h3>
+                <p>Convert images between popular formats.</p>
+                <span class="tool-link">Open Tool →</span>
+            </a>
+
+            <a href="image-to-pdf.html" class="tool-card">
+                <div class="tool-icon">📑</div>
+                <h3>Image to PDF</h3>
+                <p>Convert your images into PDF documents.</p>
+                <span class="tool-link">Open Tool →</span>
+            </a>
+
+            <a href="passport-photo.html" class="tool-card">
+                <div class="tool-icon">🪪</div>
+                <h3>Passport Photo</h3>
+                <p>Prepare passport-size photos for applications.</p>
+                <span class="tool-link">Open Tool →</span>
+            </a>
+
+            <a href="signature-resizer.html" class="tool-card">
+                <div class="tool-icon">✍️</div>
+                <h3>Signature Resizer</h3>
+                <p>Resize signature images for online forms.</p>
+                <span class="tool-link">Open Tool →</span>
+            </a>
+
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section">
+    <div class="container">
+
+        <div class="section-heading">
+            <span>OUR BENEFITS</span>
+            <h2>Why Choose Us?</h2>
+            <p>A convenient place for everyday document and image tasks.</p>
+        </div>
+
+        <div class="features-grid">
+
+            <div class="feature-card">
+                <div>✨</div>
+                <h3>Easy to Use</h3>
+                <p>Simple interface for everyday tasks.</p>
+            </div>
+
+            <div class="feature-card">
+                <div>⚡</div>
+                <h3>Convenient</h3>
+                <p>Access useful tools in one place.</p>
+            </div>
+
+            <div class="feature-card">
+                <div>🛠️</div>
+                <h3>Multiple Tools</h3>
+                <p>PDF and image utilities for different needs.</p>
+            </div>
+
+            <div class="feature-card">
+                <div>📱</div>
+                <h3>Responsive Design</h3>
+                <p>Designed for desktop, tablet and mobile.</p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-section home-about" id="about">
+    <div class="container home-about-inner">
+        <div class="home-about-intro">
+            <span class="home-about-label">ABOUT OUR WEBSITE</span>
+            <h2>About Docuveliq</h2>
+            <p>Docuveliq brings PDF and photo tools together in one place to help with everyday document tasks.</p>
+        </div>
+        <div class="home-about-cards">
+            <article><h3>Our mission</h3><p>Make common file tasks simpler with a clear, easy-to-use interface.</p></article>
+            <article><h3>Our tools</h3><p>Convert, organize and compress PDFs, and resize or convert images.</p></article>
+            <article><h3>Support</h3><p>Have a question or suggestion? We welcome your feedback.</p></article>
+        </div>
+        <div class="home-about-actions">
+            <a class="home-about-button" href="/about.html">Read About Us →</a>
+            <a href="/contact.html">Contact Us</a>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="container">
+
+        <a href="index.html" class="footer-logo">
+            Docuveliq
+        </a>
+
+        <p>Simple tools for your documents and photos.</p>
+
+        <div class="footer-links">
+            <a href="contact.html">Contact</a>
+            <a href="privacy-policy.html">Privacy Policy</a>
+            <a href="terms.html">Terms & Conditions</a>
+        </div>
+
+        <p class="copyright">
+            © 2026 Docuveliq. All rights reserved.
+        </p>
+
+    </div>
+</footer>
+
+<!-- SEARCH -->
+<script>
+function searchTools() {
+
+    const input = document.getElementById("toolSearch");
+    const search = input.value.toLowerCase().trim();
+
+    const cards = document.querySelectorAll(".tool-card");
+    const message = document.getElementById("searchMessage");
+
+    let count = 0;
+
+    cards.forEach(function(card) {
+
+        const content = card.innerText.toLowerCase();
+
+        if (content.includes(search)) {
+            card.style.display = "flex";
+            count++;
+        } else {
+            card.style.display = "none";
+        }
+
+    });
+
+    if (search === "") {
+        message.textContent = "";
+        return;
+    }
+
+    message.textContent = count > 0
+        ? count + " tool(s) found."
+        : "No tools found. Try another keyword.";
+}
+
+document.getElementById("toolSearch")
+.addEventListener("input", searchTools);
+</script>
+
+</body>
+</html>

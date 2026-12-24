@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Compressor | Docuveliq</title>
+    <meta name="description" content="Compress images and reduce file size with Docuveliq.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="logo">
+                Docuveliq
+            </a>
+
+            <nav class="navbar">
+                <a href="index.html">Home</a>
+                <a href="index.html#pdf-tools">PDF Tools</a>
+                <a href="index.html#photo-tools">Photo Tools</a>
+                <a href="index.html#about">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="tool-page">
+        <div class="container tool-page-content">
+
+            <a href="index.html#photo-tools" class="back-link">
+                ← Back to Photo Tools
+            </a>
+
+            <div class="tool-page-heading">
+                <h1>Image Compressor</h1>
+                <p>Reduce image file size while maintaining good quality.</p>
+            </div>
+
+            <div class="upload-box">
+                <div class="upload-icon">🖼️</div>
+
+                <h2>Select Image</h2>
+                <p>Upload JPG, PNG or WebP images.</p>
+
+                <input
+                    type="file"
+                    id="imageFile"
+                    accept="image/jpeg,image/png,image/webp"
+                >
+
+                <p id="fileName">No image selected</p>
+
+                <label for="quality">Image quality:</label>
+                <select id="quality">
+                    <option value="high">High quality</option>
+                    <option value="medium">Medium quality</option>
+                    <option value="low">Low quality</option>
+                </select>
+
+                <br><br>
+
+                <p><label for="targetSize">Target maximum size (optional):</label></p>
+                <input id="targetSize" type="number" min="0.01" step="any" placeholder="e.g. 500">
+                <select id="targetUnit" aria-label="Size unit"><option>KB</option><option>MB</option></select>
+                <p>Target is approximate, not an exact size. Output is JPEG; dimensions may shrink to meet the target.</p>
+                <button type="button" class="tool-link">
+                    Compress Image
+                </button>
+
+                <p id="statusMessage"></p>
+            </div>
+
+            <section class="tool-information">
+                <h2>How to Compress an Image</h2>
+
+                <ol>
+                    <li>Select an image from your device.</li>
+                    <li>Choose your preferred quality.</li>
+                    <li>Click the Compress Image button.</li>
+                    <li>Download the compressed image when processing is available.</li>
+                </ol>
+
+                <h2>About Image Compression</h2>
+
+                <p>
+                    Image compression reduces file size and helps images load
+                    faster on websites. The output is JPEG. Check quality and dimensions after compression.
+                </p>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Docuveliq. All rights reserved.</p>
+        </div>
+    </footer>
+
+    
+
+<script>
+const fileInput = document.getElementById('imageFile');
+const statusEl = document.getElementById('statusMessage');
+const btn = document.querySelector('.upload-box button');
+const fileLabel = document.getElementById('fileName');
+fileInput.addEventListener('change', () => {
+    fileLabel.textContent = Array.from(fileInput.files).map(f => f.name).join(', ') || 'No file selected';
+    statusEl.textContent = '';
+});
+btn.addEventListener('click', async () => {
+    if (!fileInput.files.length) { statusEl.textContent = 'Select a file first.'; return; }
+    const data = new FormData();
+    for (const f of fileInput.files) data.append('file', f);
+    for (const id of ['width','height','quality','format','pageSize','photoSize','maxSize','imageFormat','targetSize','targetUnit']) {
+        const el = document.getElementById(id);
+        if (el && el.value) data.append(id, el.value);
+    }
+    const ratio = document.getElementById('keepRatio');
+    if (ratio && ratio.checked) data.append('keepRatio','yes');
+    btn.disabled = true;
+    statusEl.textContent = 'Processing...';
+    try {
+        const res = await fetch('/process/image-compressor', {method:'POST', body:data});
+        if (!res.ok) throw new Error(await res.text());
+        const blob = await res.blob();
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        const disposition = res.headers.get('Content-Disposition') || '';
+        const match = disposition.match(/filename="?([^";]+)"?/);
+        link.href = url; link.download = match ? match[1] : 'download';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        const target = document.getElementById('targetSize').value;
+        const limit = Number(target) * (document.getElementById('targetUnit').value === 'MB' ? 1048576 : 1024);
+        statusEl.textContent = `Download ready: ${(blob.size/1024).toFixed(2)} KB (${(blob.size/1048576).toFixed(3)} MB).` + (target && blob.size > limit ? ' Target not reached.' : '');
+    } catch (e) { statusEl.textContent = e.message || 'Processing failed.'; }
+    finally { btn.disabled = false; }
+});
+</script>
+<script src="{{ url_for('static', filename='js/file-input.js') }}"></script>
+</body>
+</html>

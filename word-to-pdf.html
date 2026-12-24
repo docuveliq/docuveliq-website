@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word to PDF Converter | Docuveliq</title>
+    <meta name="description" content="Convert Word documents to PDF easily with Docuveliq.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="logo">
+                Docuveliq
+            </a>
+
+            <nav class="navbar">
+                <a href="index.html">Home</a>
+                <a href="index.html#pdf-tools">PDF Tools</a>
+                <a href="index.html#photo-tools">Photo Tools</a>
+                <a href="index.html#about">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="tool-page">
+        <div class="container tool-page-content">
+
+            <a href="index.html#pdf-tools" class="back-link">
+                ← Back to PDF Tools
+            </a>
+
+            <div class="tool-page-heading">
+                <h1>Word to PDF Converter</h1>
+                <p>Convert your Word documents into PDF format.</p>
+            </div>
+
+            <div class="upload-box">
+                <div class="upload-icon">📄</div>
+
+                <h2>Select Word Document</h2>
+
+                <p>Upload a DOC or DOCX file.</p>
+
+                <input
+                    type="file"
+                    id="wordFile"
+                    accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                >
+
+                <p id="fileName">No file selected</p>
+
+                <button type="button" class="tool-link">
+                    Convert to PDF
+                </button>
+
+                <p id="statusMessage"></p>
+            </div>
+
+            <section class="tool-information">
+                <h2>How to Convert Word to PDF</h2>
+
+                <ol>
+                    <li>Select your Word document.</li>
+                    <li>Click the Convert to PDF button.</li>
+                    <li>Download your converted PDF when processing is available.</li>
+                </ol>
+
+                <h2>About This Tool</h2>
+
+                <p>
+                    This tool is designed to convert Microsoft Word documents
+                    into PDF files. The file selection interface is ready.
+                    Actual conversion will work after the Python backend is connected.
+                </p>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Docuveliq. All rights reserved.</p>
+        </div>
+    </footer>
+
+    
+
+<script>
+const fileInput = document.getElementById('wordFile');
+const statusEl = document.getElementById('statusMessage');
+const btn = document.querySelector('.upload-box button');
+const fileLabel = document.getElementById('fileName');
+fileInput.addEventListener('change', () => {
+    fileLabel.textContent = Array.from(fileInput.files).map(f => f.name).join(', ') || 'No file selected';
+    statusEl.textContent = '';
+});
+btn.addEventListener('click', async () => {
+    if (!fileInput.files.length) { statusEl.textContent = 'Select a file first.'; return; }
+    const data = new FormData();
+    for (const f of fileInput.files) data.append('file', f);
+    for (const id of ['width','height','quality','format','pageSize','photoSize','maxSize','imageFormat']) {
+        const el = document.getElementById(id);
+        if (el && el.value) data.append(id, el.value);
+    }
+    const ratio = document.getElementById('keepRatio');
+    if (ratio && ratio.checked) data.append('keepRatio','yes');
+    btn.disabled = true;
+    statusEl.textContent = 'Processing...';
+    try {
+        const res = await fetch('/process/word-to-pdf', {method:'POST', body:data});
+        if (!res.ok) throw new Error(await res.text());
+        const blob = await res.blob();
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        const disposition = res.headers.get('Content-Disposition') || '';
+        const match = disposition.match(/filename="?([^";]+)"?/);
+        link.href = url; link.download = match ? match[1] : 'download';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        statusEl.textContent = 'Download ready.';
+    } catch (e) { statusEl.textContent = e.message || 'Processing failed.'; }
+    finally { btn.disabled = false; }
+});
+</script>
+<script src="{{ url_for('static', filename='js/file-input.js') }}"></script>
+</body>
+</html>

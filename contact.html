@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Contact Us | Docuveliq</title>
+
+    <meta name="description" content="Contact Docuveliq for questions, suggestions and support regarding our PDF and image tools.">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="logo">
+                Docuveliq
+            </a>
+
+            <nav class="navbar">
+                <a href="index.html">Home</a>
+                <a href="index.html#pdf-tools">PDF Tools</a>
+                <a href="index.html#photo-tools">Photo Tools</a>
+                <a href="index.html#about">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="tool-page">
+        <div class="container tool-page-content">
+
+            <a href="index.html" class="back-link">
+                ← Back to Home
+            </a>
+
+            <div class="tool-page-heading">
+                <h1>Contact Us</h1>
+                <p>
+                    Have a question, suggestion or feedback?
+                    We'd like to hear from you.
+                </p>
+            </div>
+
+            <!-- Official Contact Email -->
+            <div class="upload-box">
+                <h2>Contact Us Through Email</h2>
+
+                <p>
+                    For questions, support and suggestions,
+                    email us at:
+                </p>
+
+                <p>
+                    <a href="mailto:docuveliq.support@gmail.com">
+                        <strong>docuveliq.support@gmail.com</strong>
+                    </a>
+                </p>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="upload-box">
+
+                <h2>Send Us a Message</h2>
+
+                <form id="contactForm" method="post" action="/send-contact">
+
+                    <label for="name">Your Name</label>
+                    <input
+                        type="text"
+                        id="name" name="name"
+                        placeholder="Enter your name"
+                        required
+                    >
+
+                    <br><br>
+
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email" name="email"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+                    <br><br>
+
+                    <label for="subject">Subject</label>
+                    <input
+                        type="text"
+                        id="subject" name="subject"
+                        placeholder="Enter message subject"
+                        required
+                    >
+
+                    <br><br>
+
+                    <label for="message">Your Message</label>
+                    <textarea
+                        id="message" name="message"
+                        rows="6"
+                        placeholder="Write your message here..."
+                        required
+                    ></textarea>
+
+                    <br><br>
+
+                    <button type="submit" class="tool-link">
+                        Submit Message
+                    </button>
+
+                    <p id="statusMessage"></p>
+
+                </form>
+            </div>
+
+            <section class="tool-information">
+
+                <h2>How Can We Help?</h2>
+
+                <p>You can contact us regarding:</p>
+
+                <ul>
+                    <li>Questions about our PDF tools.</li>
+                    <li>Questions about our photo tools.</li>
+                    <li>Website issues or technical problems.</li>
+                    <li>Suggestions for new features.</li>
+                    <li>Feedback about your experience.</li>
+                </ul>
+
+                <h2>Our Commitment</h2>
+
+                <p>
+                    We aim to provide simple and useful online tools
+                    for document and image tasks. Your feedback helps
+                    us improve the website.
+                </p>
+
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Docuveliq. All rights reserved.</p>
+        </div>
+    </footer>
+
+    
+
+<script>
+const form = document.getElementById('contactForm');
+const statusEl = document.getElementById('statusMessage');
+form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    statusEl.textContent = 'Sending...';
+    try {
+        const response = await fetch(form.action, {method:'POST', body:new FormData(form)});
+        statusEl.textContent = await response.text();
+        if (response.ok) form.reset();
+    } catch (e) { statusEl.textContent = 'Could not send message. Please try again.'; }
+    finally { button.disabled = false; }
+});
+</script>
+</body>
+</html>

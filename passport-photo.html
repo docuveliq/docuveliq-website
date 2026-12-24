@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passport Photo Maker | Docuveliq</title>
+    <meta name="description" content="Prepare and resize passport-style photos with Docuveliq.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="logo">
+                Docuveliq
+            </a>
+
+            <nav class="navbar">
+                <a href="index.html">Home</a>
+                <a href="index.html#pdf-tools">PDF Tools</a>
+                <a href="index.html#photo-tools">Photo Tools</a>
+                <a href="index.html#about">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="tool-page">
+        <div class="container tool-page-content">
+
+            <a href="index.html#photo-tools" class="back-link">
+                ← Back to Photo Tools
+            </a>
+
+            <div class="tool-page-heading">
+                <h1>Passport Photo Maker</h1>
+                <p>Prepare a passport-style photo using your image.</p>
+            </div>
+
+            <div class="upload-box">
+                <div class="upload-icon">🪪</div>
+
+                <h2>Select Your Photo</h2>
+                <p>Upload a JPG or PNG photograph.</p>
+
+                <input
+                    type="file"
+                    id="photoFile"
+                    accept="image/jpeg,image/png"
+                >
+
+                <p id="fileName">No photo selected</p>
+
+                <label for="photoSize">Select photo size:</label>
+
+                <select id="photoSize">
+                    <option value="35x45">35 × 45 mm</option>
+                    <option value="2x2">2 × 2 inches</option>
+                    <option value="custom">Custom size</option>
+                </select>
+
+                <br><br>
+
+                <button type="button" class="tool-link">
+                    Create Passport Photo
+                </button>
+
+                <p id="statusMessage"></p>
+            </div>
+
+            <section class="tool-information">
+                <h2>How to Prepare a Passport Photo</h2>
+
+                <ol>
+                    <li>Select a clear photograph.</li>
+                    <li>Choose your required photo size.</li>
+                    <li>Click Create Passport Photo.</li>
+                    <li>Download the prepared photo when processing is available.</li>
+                </ol>
+
+                <h2>Important Information</h2>
+
+                <p>
+                    Passport photo size and background requirements can vary
+                    depending on the country and application. Always check
+                    the official requirements before submitting your photo.
+                    Actual photo processing will be enabled later.
+                </p>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Docuveliq. All rights reserved.</p>
+        </div>
+    </footer>
+
+    
+
+<script>
+const fileInput = document.getElementById('photoFile');
+const statusEl = document.getElementById('statusMessage');
+const btn = document.querySelector('.upload-box button');
+const fileLabel = document.getElementById('fileName');
+fileInput.addEventListener('change', () => {
+    fileLabel.textContent = Array.from(fileInput.files).map(f => f.name).join(', ') || 'No file selected';
+    statusEl.textContent = '';
+});
+btn.addEventListener('click', async () => {
+    if (!fileInput.files.length) { statusEl.textContent = 'Select a file first.'; return; }
+    const data = new FormData();
+    for (const f of fileInput.files) data.append('file', f);
+    for (const id of ['width','height','quality','format','pageSize','photoSize','maxSize','imageFormat']) {
+        const el = document.getElementById(id);
+        if (el && el.value) data.append(id, el.value);
+    }
+    const ratio = document.getElementById('keepRatio');
+    if (ratio && ratio.checked) data.append('keepRatio','yes');
+    btn.disabled = true;
+    statusEl.textContent = 'Processing...';
+    try {
+        const res = await fetch('/process/passport-photo', {method:'POST', body:data});
+        if (!res.ok) throw new Error(await res.text());
+        const blob = await res.blob();
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        const disposition = res.headers.get('Content-Disposition') || '';
+        const match = disposition.match(/filename="?([^";]+)"?/);
+        link.href = url; link.download = match ? match[1] : 'download';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        statusEl.textContent = 'Download ready.';
+    } catch (e) { statusEl.textContent = e.message || 'Processing failed.'; }
+    finally { btn.disabled = false; }
+});
+</script>
+<script src="{{ url_for('static', filename='js/file-input.js') }}"></script>
+</body>
+</html>

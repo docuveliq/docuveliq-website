@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PDF to Word Converter | Docuveliq</title>
+
+    <meta name="description" content="Convert PDF documents into editable Word files with Docuveliq.">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="header">
+
+    <a href="index.html" class="logo">
+        Docuveliq
+    </a>
+
+    <nav class="navbar">
+        <a href="index.html">Home</a>
+        <a href="index.html#pdf-tools">PDF Tools</a>
+        <a href="index.html#photo-tools">Photo Tools</a>
+    </nav>
+
+</header>
+
+<main class="tool-page">
+
+    <div class="tool-page-content">
+
+        <a href="index.html#pdf-tools" class="back-link">
+            ← Back to PDF Tools
+        </a>
+
+        <div class="tool-page-heading">
+            <h1>PDF to Word Converter</h1>
+            <p>Convert your PDF documents into editable Word files.</p>
+        </div>
+
+        <section class="upload-box">
+
+            <div class="upload-icon">📄</div>
+
+            <h2>Select Your PDF File</h2>
+
+            <p>Choose a PDF document from your computer.</p>
+
+            <input
+                type="file"
+                id="pdfFile"
+                accept=".pdf,application/pdf"
+            >
+
+            <p id="fileName" class="file-name">
+                No file selected
+            </p>
+
+            <button type="button" id="convertButton">
+                Convert to Word
+            </button>
+
+            <p id="statusMessage" role="status" aria-live="polite"></p>
+
+        </section>
+
+        <section class="tool-information">
+
+            <h2>How to Convert PDF to Word</h2>
+
+            <ol>
+                <li>Select your PDF document.</li>
+                <li>Check the selected file name.</li>
+                <li>Click the Convert to Word button.</li>
+                <li>Download the converted Word document when processing is available.</li>
+            </ol>
+
+            <h2>About PDF to Word Converter</h2>
+
+            <p>
+                PDF to Word conversion helps make document content
+                editable. This tool is useful for editing reports,
+                assignments, notes and other documents.
+            </p>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+
+<script>
+const fileInput = document.getElementById('pdfFile');
+const statusEl = document.getElementById('statusMessage');
+const btn = document.querySelector('.upload-box button');
+const fileLabel = document.getElementById('fileName');
+fileInput.addEventListener('change', () => {
+    fileLabel.textContent = Array.from(fileInput.files).map(f => f.name).join(', ') || 'No file selected';
+    statusEl.textContent = '';
+});
+btn.addEventListener('click', async () => {
+    if (!fileInput.files.length) { statusEl.textContent = 'Select a file first.'; return; }
+    const data = new FormData();
+    for (const f of fileInput.files) data.append('file', f);
+    for (const id of ['width','height','quality','format','pageSize','photoSize','maxSize','imageFormat']) {
+        const el = document.getElementById(id);
+        if (el && el.value) data.append(id, el.value);
+    }
+    const ratio = document.getElementById('keepRatio');
+    if (ratio && ratio.checked) data.append('keepRatio','yes');
+    btn.disabled = true;
+    statusEl.textContent = 'Processing...';
+    try {
+        const res = await fetch('/process/pdf-to-word', {method:'POST', body:data});
+        if (!res.ok) throw new Error(await res.text());
+        const blob = await res.blob();
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        const disposition = res.headers.get('Content-Disposition') || '';
+        const match = disposition.match(/filename="?([^";]+)"?/);
+        link.href = url; link.download = match ? match[1] : 'download';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        statusEl.textContent = 'Download ready.';
+    } catch (e) { statusEl.textContent = e.message || 'Processing failed.'; }
+    finally { btn.disabled = false; }
+});
+</script>
+<script src="{{ url_for('static', filename='js/file-input.js') }}"></script>
+</body>
+</html>

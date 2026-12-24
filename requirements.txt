@@ -1,0 +1,8 @@
+
+Flask
+Werkzeug
+pypdf
+Pillow
+PyMuPDF
+pdf2docx
+python-docx

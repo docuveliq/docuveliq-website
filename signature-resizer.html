@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signature Resizer | Docuveliq</title>
+    <meta name="description" content="Resize signature images to required dimensions and file sizes with Docuveliq.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="logo">
+                Docuveliq
+            </a>
+
+            <nav class="navbar">
+                <a href="index.html">Home</a>
+                <a href="index.html#pdf-tools">PDF Tools</a>
+                <a href="index.html#photo-tools">Photo Tools</a>
+                <a href="index.html#about">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="tool-page">
+        <div class="container tool-page-content">
+
+            <a href="index.html#photo-tools" class="back-link">
+                ← Back to Photo Tools
+            </a>
+
+            <div class="tool-page-heading">
+                <h1>Signature Resizer</h1>
+                <p>Prepare your signature image for online forms and applications.</p>
+            </div>
+
+            <div class="upload-box">
+                <div class="upload-icon">✍️</div>
+
+                <h2>Select Signature Image</h2>
+                <p>Upload a JPG or PNG signature image.</p>
+
+                <input
+                    type="file"
+                    id="signatureFile"
+                    accept="image/jpeg,image/png"
+                >
+
+                <p id="fileName">No signature selected</p>
+
+                <label for="width">Width (pixels):</label>
+                <input type="number" id="width" min="1" placeholder="Enter width">
+
+                <br><br>
+
+                <label for="height">Height (pixels):</label>
+                <input type="number" id="height" min="1" placeholder="Enter height">
+
+                <br><br>
+
+                <label for="maxSize">Maximum file size:</label>
+                <select id="maxSize">
+                    <option value="20">20 KB</option>
+                    <option value="50">50 KB</option>
+                    <option value="100">100 KB</option>
+                    <option value="200">200 KB</option>
+                </select>
+
+                <br><br>
+
+                <button type="button" class="tool-link">
+                    Resize Signature
+                </button>
+
+                <p id="statusMessage"></p>
+            </div>
+
+            <section class="tool-information">
+                <h2>How to Resize a Signature</h2>
+
+                <ol>
+                    <li>Upload your signature image.</li>
+                    <li>Enter the required width and height.</li>
+                    <li>Select the maximum file size.</li>
+                    <li>Click Resize Signature.</li>
+                    <li>Download the resized signature when processing is available.</li>
+                </ol>
+
+                <h2>About Signature Resizing</h2>
+
+                <p>
+                    Signature resizing helps prepare images for online
+                    applications and forms. Always check the required
+                    dimensions, file format and size limit of the application.
+                    Actual processing will be enabled later.
+                </p>
+            </section>
+
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Docuveliq. All rights reserved.</p>
+        </div>
+    </footer>
+
+    
+
+<script>
+const fileInput = document.getElementById('signatureFile');
+const statusEl = document.getElementById('statusMessage');
+const btn = document.querySelector('.upload-box button');
+const fileLabel = document.getElementById('fileName');
+fileInput.addEventListener('change', () => {
+    fileLabel.textContent = Array.from(fileInput.files).map(f => f.name).join(', ') || 'No file selected';
+    statusEl.textContent = '';
+});
+btn.addEventListener('click', async () => {
+    if (!fileInput.files.length) { statusEl.textContent = 'Select a file first.'; return; }
+    const data = new FormData();
+    for (const f of fileInput.files) data.append('file', f);
+    for (const id of ['width','height','quality','format','pageSize','photoSize','maxSize','imageFormat']) {
+        const el = document.getElementById(id);
+        if (el && el.value) data.append(id, el.value);
+    }
+    const ratio = document.getElementById('keepRatio');
+    if (ratio && ratio.checked) data.append('keepRatio','yes');
+    btn.disabled = true;
+    statusEl.textContent = 'Processing...';
+    try {
+        const res = await fetch('/process/signature-resizer', {method:'POST', body:data});
+        if (!res.ok) throw new Error(await res.text());
+        const blob = await res.blob();
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        const disposition = res.headers.get('Content-Disposition') || '';
+        const match = disposition.match(/filename="?([^";]+)"?/);
+        link.href = url; link.download = match ? match[1] : 'download';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        statusEl.textContent = 'Download ready.';
+    } catch (e) { statusEl.textContent = e.message || 'Processing failed.'; }
+    finally { btn.disabled = false; }
+});
+</script>
+<script src="{{ url_for('static', filename='js/file-input.js') }}"></script>
+</body>
+</html>
